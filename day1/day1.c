@@ -14,7 +14,9 @@ struct memory {
 
 static size_t cb(char *data, size_t size, size_t nmemb, void *clientp);
 struct memory get_input_data(void);
-int three_most_common_ids_mult(char *response);
+int build_counter_array(char *response, int counter[1000]);
+int three_most_common_ids_mult(const int counter[1000]);
+int three_least_common_ids_mult(const int counter[1000]);
 
 int main(void) {
   CURLcode result;
@@ -28,16 +30,16 @@ int main(void) {
       errx(EXIT_FAILURE, "failed to get input data from AOC site.");
     }
 
-    int answer = three_most_common_ids_mult(chunk.response);
+    int counter[1000] = {0}; // 3 digit IDs
+    int result = build_counter_array(chunk.response, counter);
+    free(chunk.response);
 
-    if (answer == -1) {
-      free(chunk.response);
-      errx(EXIT_FAILURE, "three_most_common_ids_mult failed.");
+    if (result == -1) {
+      errx(EXIT_FAILURE, "build_counter_array failed.");
     }
 
-    printf("answer: %d\n", answer);
-
-    free(chunk.response);
+    printf("part 1 answer: %d\n", three_most_common_ids_mult(counter));
+    printf("part 2 answer: %d\n", three_least_common_ids_mult(counter));
   } else {
     errx(EXIT_FAILURE, "curl_global_init failed.");
   }
@@ -103,9 +105,7 @@ static size_t cb(char *data, size_t size, size_t nmemb, void *clientp) {
   return realsize;
 }
 
-int three_most_common_ids_mult(char *response) {
-  int counter[1000] = {0}; // 3 digit IDs
-
+int build_counter_array(char *response, int counter[1000]) {
   char *ptr = response;
   char *endptr;
   long num;
@@ -131,24 +131,59 @@ int three_most_common_ids_mult(char *response) {
     counter[num]++;
   }
 
-  int one = 0;
-  int two = 0;
-  int three = 0;
+  return 0;
+}
+
+int three_most_common_ids_mult(const int counter[1000]) {
+  int most_one = -1;
+  int most_two = -1;
+  int most_three = -1;
 
   for (int i = 0; i < 1000; ++i) {
     int curr_count = counter[i];
 
-    if (curr_count > counter[one]) {
-      three = two;
-      two = one;
-      one = i;
-    } else if (curr_count > counter[two]) {
-      three = two;
-      two = i;
-    } else if (curr_count > counter[three]) {
-      three = i;
+    if (curr_count == 0) {
+      continue;
+    }
+
+    if (most_one == -1 || curr_count > counter[most_one]) {
+      most_three = most_two;
+      most_two = most_one;
+      most_one = i;
+    } else if (most_two == -1 || curr_count > counter[most_two]) {
+      most_three = most_two;
+      most_two = i;
+    } else if (most_three == -1 || curr_count > counter[most_three]) {
+      most_three = i;
     }
   }
 
-  return one * two * three;
+  return most_one * most_two * most_three;
+}
+
+int three_least_common_ids_mult(const int counter[1000]) {
+  int least_one = -1;
+  int least_two = -1;
+  int least_three = -1;
+
+  for (int i = 0; i < 1000; ++i) {
+    int curr_count = counter[i];
+
+    if (curr_count == 0) {
+      continue;
+    }
+
+    if (least_one == -1 || curr_count < counter[least_one]) {
+      least_three = least_two;
+      least_two = least_one;
+      least_one = i;
+    } else if (least_two == -1 || curr_count < counter[least_two]) {
+      least_three = least_two;
+      least_two = i;
+    } else if (least_three == -1 || curr_count < counter[least_three]) {
+      least_three = i;
+    }
+  }
+
+  return least_one * least_two * least_three;
 }
