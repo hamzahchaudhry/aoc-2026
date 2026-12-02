@@ -1,4 +1,6 @@
 #include <err.h>
+#include <errno.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -12,6 +14,7 @@ struct memory {
 
 static size_t cb(char *data, size_t size, size_t nmemb, void *clientp);
 struct memory get_input_data(void);
+int three_most_common_ids_mult(char *response);
 
 int main(void) {
   CURLcode result;
@@ -24,6 +27,15 @@ int main(void) {
     if (!chunk.response) {
       errx(EXIT_FAILURE, "failed to get input data from AOC site.");
     }
+
+    int answer = three_most_common_ids_mult(chunk.response);
+
+    if (answer == -1) {
+      free(chunk.response);
+      errx(EXIT_FAILURE, "three_most_common_ids_mult failed.");
+    }
+
+    printf("answer: %d\n", answer);
 
     free(chunk.response);
   } else {
@@ -89,4 +101,54 @@ static size_t cb(char *data, size_t size, size_t nmemb, void *clientp) {
   mem->response[mem->size] = 0;
 
   return realsize;
+}
+
+int three_most_common_ids_mult(char *response) {
+  int counter[1000] = {0}; // 3 digit IDs
+
+  char *ptr = response;
+  char *endptr;
+  long num;
+
+  while (*ptr != '\0') {
+    errno = 0;
+    num = strtol(ptr, &endptr, 10);
+
+    if (endptr == ptr) {
+      break;
+    }
+
+    if (errno == ERANGE) {
+      return -1;
+    }
+
+    ptr = endptr;
+
+    if (num < 0 || num > 999) {
+      return -1;
+    }
+
+    counter[num]++;
+  }
+
+  int one = 0;
+  int two = 0;
+  int three = 0;
+
+  for (int i = 0; i < 1000; ++i) {
+    int curr_count = counter[i];
+
+    if (curr_count > counter[one]) {
+      three = two;
+      two = one;
+      one = i;
+    } else if (curr_count > counter[two]) {
+      three = two;
+      two = i;
+    } else if (curr_count > counter[three]) {
+      three = i;
+    }
+  }
+
+  return one * two * three;
 }
