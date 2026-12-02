@@ -8,7 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-int build_counter_array(char *response, int counter[static 1000]);
+int build_counter_array(const char *puzzle_input, int counter[static 1000]);
 int three_most_common_ids_mult(const int counter[static 1000]);
 int three_least_common_ids_mult(const int counter[static 1000]);
 
@@ -34,8 +34,8 @@ int main(void) {
   return 0;
 }
 
-int build_counter_array(char *response, int counter[static 1000]) {
-  char *ptr = response;
+int build_counter_array(const char *puzzle_input, int counter[static 1000]) {
+  const char *ptr = puzzle_input;
   char *endptr;
   long num;
 
