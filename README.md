@@ -9,7 +9,7 @@ My Advent of Code 2026 solutions in C.
 ### Dependencies
 
 * GCC
-* GNU Make
+* CMake
 * libcurl
 
 You'll also need your Advent of Code session cookie to fetch your puzzle input. Here's how to do that on Firefox-based browsers:
@@ -22,6 +22,9 @@ You'll also need your Advent of Code session cookie to fetch your puzzle input. 
 Then run these commands at repo root.
 
 ```sh
-make
+cmake -B build -DCMAKE_BUILD_TYPE=Debug
+cmake --build build
 ./build/day1
 ```
+
+For an optimized build use `-DCMAKE_BUILD_TYPE=Release` in the first command.

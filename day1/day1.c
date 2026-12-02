@@ -13,7 +13,7 @@ int three_most_common_ids_mult(const int counter[static 1000]);
 int three_least_common_ids_mult(const int counter[static 1000]);
 
 int main(void) {
-  char *puzzle_input = get_puzzle_input();
+  char *puzzle_input = get_puzzle_input(1);
 
   if (!puzzle_input) {
     return EXIT_FAILURE;
@@ -31,7 +31,7 @@ int main(void) {
   printf("part 1 answer: %d\n", three_most_common_ids_mult(counter));
   printf("part 2 answer: %d\n", three_least_common_ids_mult(counter));
 
-  return 0;
+  return EXIT_SUCCESS;
 }
 
 int build_counter_array(const char *puzzle_input, int counter[static 1000]) {

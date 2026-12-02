@@ -4,6 +4,7 @@
 #include <curl/easy.h>
 
 #include <err.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -31,7 +32,7 @@ static size_t cb(char *data, size_t size, size_t nmemb, void *clientp) {
   return realsize;
 }
 
-char *fetch_input(void) {
+char *fetch_input(const int day) {
   struct memory chunk = {0};
 
   CURL *curl = curl_easy_init();
@@ -50,7 +51,10 @@ char *fetch_input(void) {
     return NULL;
   }
 
-  curl_easy_setopt(curl, CURLOPT_URL, "https://adventofcode.com/2026/day/1/input");
+  char url[80];
+  snprintf(url, 80, "https://adventofcode.com/2026/day/%d/input", day);
+
+  curl_easy_setopt(curl, CURLOPT_URL, url);
   curl_easy_setopt(curl, CURLOPT_COOKIE, AOC_COOKIE);
   curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, cb);
   curl_easy_setopt(curl, CURLOPT_WRITEDATA, (void *)&chunk);
@@ -74,7 +78,11 @@ char *fetch_input(void) {
   return chunk.response;
 }
 
-char *get_puzzle_input(void) {
+char *get_puzzle_input(const int day) {
+  if (day < 1 || day > 12) {
+    return NULL;
+  }
+
   CURLcode result;
   result = curl_global_init(CURL_GLOBAL_DEFAULT);
 
@@ -83,7 +91,7 @@ char *get_puzzle_input(void) {
     return NULL;
   }
 
-  char *puzzle_input = fetch_input();
+  char *puzzle_input = fetch_input(day);
 
   curl_global_cleanup();
 
