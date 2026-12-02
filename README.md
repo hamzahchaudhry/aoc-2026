@@ -19,7 +19,9 @@ You'll also need your Advent of Code session cookie to fetch your puzzle input. 
 3. Select `https://adventofcode.com` and copy `Value` of the cookie named `session`.
 4. Export `AOC_COOKIE` as `session=<copied value>` in your local shell.
 
+Then run these commands at repo root.
+
 ```sh
-make -C day1
-./day1/build/day1
+make
+./build/day1
 ```
